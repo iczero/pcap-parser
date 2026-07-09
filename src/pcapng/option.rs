@@ -6,43 +6,51 @@ use nom::combinator::{complete, map_parser};
 use nom::multi::many0;
 use nom::{bytes::streaming::take, error::ParseError};
 use nom::{IResult, Parser as _};
-use rusticata_macros::{align32, newtype_enum};
+use rusticata_macros::align32;
 
 use crate::endianness::{PcapBE, PcapEndianness, PcapLE};
 
-#[derive(Clone, Copy, Eq, PartialEq)]
-pub struct OptionCode(pub u16);
+// suppress unreachable_patterns warnings for duplicate keys
+#[allow(unreachable_patterns)]
+mod option_codes {
+    use rusticata_macros::newtype_enum;
 
-newtype_enum! {
-impl debug OptionCode {
-    EndOfOpt = 0,
-    Comment = 1,
-    ShbHardware = 2,
-    IfName = 2,
-    IsbStartTime = 2,
-    ShbOs = 3,
-    IfDescription = 3,
-    IsbEndTime = 3,
-    ShbUserAppl = 4,
-    IfIpv4Addr = 4,
-    IsbIfRecv = 4,
-    IsbIfDrop = 5,
-    IfMacAddr = 6,
-    IsbFilterAccept = 6,
-    IfEuiAddr = 7,
-    IsbOsDrop = 7,
-    IfSpeed = 8,
-    IsbUsrDeliv = 8,
-    IfTsresol = 9,
-    IfFilter = 11,
-    IfOs = 12,
-    IfTsoffset = 14,
-    Custom2988 = 2988,
-    Custom2989 = 2989,
-    Custom19372 = 19372,
-    Custom19373 = 19373,
+    #[derive(Clone, Copy, Eq, PartialEq)]
+    pub struct OptionCode(pub u16);
+
+    newtype_enum! {
+    impl debug OptionCode {
+        EndOfOpt = 0,
+        Comment = 1,
+        ShbHardware = 2,
+        IfName = 2,
+        IsbStartTime = 2,
+        ShbOs = 3,
+        IfDescription = 3,
+        IsbEndTime = 3,
+        ShbUserAppl = 4,
+        IfIpv4Addr = 4,
+        IsbIfRecv = 4,
+        IsbIfDrop = 5,
+        IfMacAddr = 6,
+        IsbFilterAccept = 6,
+        IfEuiAddr = 7,
+        IsbOsDrop = 7,
+        IfSpeed = 8,
+        IsbUsrDeliv = 8,
+        IfTsresol = 9,
+        IfFilter = 11,
+        IfOs = 12,
+        IfTsoffset = 14,
+        Custom2988 = 2988,
+        Custom2989 = 2989,
+        Custom19372 = 19372,
+        Custom19373 = 19373,
+    }
+    }
 }
-}
+
+pub use option_codes::OptionCode;
 
 /// The error type which is returned when calling functions on [PcapNGOption]
 #[derive(Debug, PartialEq)]
